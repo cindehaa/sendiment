@@ -1,3 +1,4 @@
+import { MAX_DEPOSIT_CHARS } from "./constants";
 import type { ThemeId } from "./theme";
 import {
   DARK_GRAY,
@@ -23,7 +24,10 @@ export function isDepositableChar(char: string): boolean {
 }
 
 export function filterDepositableText(text: string): string {
-  return [...text].filter(isDepositableChar).join("");
+  return [...text]
+    .filter(isDepositableChar)
+    .slice(0, MAX_DEPOSIT_CHARS)
+    .join("");
 }
 
 export function lerpColor(from: number, to: number, t: number): number {

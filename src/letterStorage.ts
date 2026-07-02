@@ -55,10 +55,11 @@ export function normalizePosition(
   viewportWidth = getViewportMetrics().width,
   viewportHeight = getViewportMetrics().height,
 ): Pick<StoredLetter, "nx" | "yAboveFloorNorm"> {
+  const safeWidth = Math.max(1, viewportWidth);
   const floorY = getFloorY(viewportHeight);
   return {
-    nx: x / viewportWidth,
-    yAboveFloorNorm: (floorY - y) / viewportWidth,
+    nx: x / safeWidth,
+    yAboveFloorNorm: (floorY - y) / safeWidth,
   };
 }
 
@@ -77,6 +78,35 @@ export function denormalizePosition(
     x: Math.min(viewportWidth - 8, Math.max(8, x)),
     y: Math.min(floorY, Math.max(minY, y)),
   };
+}
+
+/** True when a letter is close to the floor plane (not piled). */
+export function isLetterNearFloor(
+  yAboveFloorNorm: number,
+  viewportWidth = getViewportMetrics().width,
+  viewportHeight = getViewportMetrics().height,
+): boolean {
+  const floorY = getFloorY(viewportHeight);
+  const letterY = floorY - yAboveFloorNorm * viewportWidth;
+  return floorY - letterY <= LINE_HEIGHT * 1.5;
+}
+
+/** Whether a saved letter should load frozen in the pile vs fall on load. */
+export function shouldLoadAsStatic(letter: StoredLetter): boolean {
+  if (letter.settledAmount >= 0.95) return true;
+  if (letter.settledAmount < 1 && isLetterNearFloor(letter.yAboveFloorNorm)) {
+    return true;
+  }
+  return false;
+}
+
+/** @deprecated Use isLetterNearFloor — pile letters are not near the floor. */
+export function isLetterAtRest(
+  yAboveFloorNorm: number,
+  viewportWidth?: number,
+  viewportHeight?: number,
+): boolean {
+  return isLetterNearFloor(yAboveFloorNorm, viewportWidth, viewportHeight);
 }
 
 /** v2 stored vertical distance normalized by viewport height — convert to width units. */

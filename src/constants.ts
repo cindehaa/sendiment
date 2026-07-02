@@ -1,5 +1,15 @@
 export const FADE_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
+/** Entire deposit (spawn + last letter settle) should finish within this window. */
+export const DEPOSIT_TIME_BUDGET_MS = 7000;
+/** Reserve for the final letter to fall and freeze after the last spawn. */
+export const DEPOSIT_SETTLE_TAIL_MS = 750;
+/** Pacing cap for small deposits — large ones use a shorter budget-derived gap. */
+export const MIN_SPAWN_GAP_MS = 55;
+export const MAX_DEPOSIT_CHARS = 1000;
+/** Steady-state pipeline: ~MAX_DEPOSIT_CHARS / DEPOSIT_TIME_BUDGET_SEC. */
+export const MAX_ACTIVE_FALLING = Math.ceil(MAX_DEPOSIT_CHARS / 7);
+
 export const SETTLE_VELOCITY_THRESHOLD = 0.15;
 
 export const SETTLE_COLOR_LERP = 0.004;

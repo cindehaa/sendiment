@@ -5,21 +5,25 @@ export interface ViewportMetrics {
   offsetLeft: number;
 }
 
-/** Layout size used for physics and letter coordinates (visual viewport when available). */
+/**
+ * Layout size used for physics and letter coordinates (visual viewport when available).
+ * Rounded to whole pixels — fractional visual-viewport sizes at zoom levels like
+ * 110%/125% would otherwise never compare equal and cause resize thrash.
+ */
 export function getViewportMetrics(): ViewportMetrics {
   const vv = window.visualViewport;
   if (vv) {
     return {
-      width: vv.width,
-      height: vv.height,
-      offsetTop: vv.offsetTop,
-      offsetLeft: vv.offsetLeft,
+      width: Math.max(1, Math.round(vv.width)),
+      height: Math.max(1, Math.round(vv.height)),
+      offsetTop: Math.round(vv.offsetTop),
+      offsetLeft: Math.round(vv.offsetLeft),
     };
   }
 
   return {
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: Math.max(1, window.innerWidth),
+    height: Math.max(1, window.innerHeight),
     offsetTop: 0,
     offsetLeft: 0,
   };

@@ -1,5 +1,17 @@
 import type { FontPresetId } from "./constants";
+import {
+  DEPOSIT_SETTLE_TAIL_MS,
+  DEPOSIT_TIME_BUDGET_MS,
+  MIN_SPAWN_GAP_MS,
+} from "./constants";
 import { isDepositableChar } from "./utils";
+
+export function depositSpawnGapMs(charCount: number): number {
+  if (charCount <= 1) return MIN_SPAWN_GAP_MS;
+  const spawnWindowMs = DEPOSIT_TIME_BUDGET_MS - DEPOSIT_SETTLE_TAIL_MS;
+  const budgetGap = Math.floor(spawnWindowMs / (charCount - 1));
+  return Math.min(MIN_SPAWN_GAP_MS, Math.max(1, budgetGap));
+}
 
 export interface DepositChar {
   char: string;
